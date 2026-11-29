@@ -1,7 +1,7 @@
 import { CalendarDays, Hash, UserRound, Wallet } from 'lucide-react'
 
 const formatAmount = (amount) => new Intl.NumberFormat('ar-YE').format(amount)
-const formatDate = (date) => new Intl.DateTimeFormat('ar-YE', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${date}T00:00:00`))
+const formatDate = (date) => new Intl.DateTimeFormat('ar-YE', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(date))
 
 function StatusBadge({ status }) {
   const statusClass = status === 'جديد' ? 'new' : status === 'في الطريق' ? 'transit' : 'delivered'
@@ -22,9 +22,9 @@ export default function OrderTable({ orders }) {
         <article className="order-row" key={order.id}>
           <span className="order-id" data-label="رقم الطلب">{order.id}</span>
           <span className="customer-name" data-label="الزبون">{order.customer}</span>
-          <span className="order-amount" data-label="المبلغ">{formatAmount(order.amount)} <small>ر.ي</small></span>
-          <span className="order-date" data-label="التاريخ">{formatDate(order.date)}</span>
-          <span className="order-status" data-label="الحالة"><StatusBadge status={order.status} /></span>
+          <span className="order-amount" data-label="المبلغ">{formatAmount(order.total)} <small>ر.ي</small></span>
+          <span className="order-date" data-label="التاريخ">{formatDate(order.created_at)}</span>
+          <span className="order-status" data-label="الحالة"><StatusBadge status={order.status_ar} /></span>
         </article>
       ))}
     </div>

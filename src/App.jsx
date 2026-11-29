@@ -17,8 +17,8 @@ export default function App() {
       const response = await fetch('/orders.json')
       if (!response.ok) throw new Error('تعذر تحميل الطلبات')
       const data = await response.json()
-      if (!Array.isArray(data)) throw new Error('بيانات الطلبات غير صالحة')
-      setOrders(data)
+      if (!Array.isArray(data.orders)) throw new Error('بيانات الطلبات غير صالحة')
+      setOrders(data.orders)
     } catch {
       setError(true)
     } finally {
@@ -31,10 +31,10 @@ export default function App() {
   const visibleOrders = useMemo(() => {
     const filtered = orders.filter((order) => order.customer.toLocaleLowerCase('ar').includes(query.trim().toLocaleLowerCase('ar')))
     return filtered.sort((a, b) => {
-      if (sort === 'date-asc') return a.date.localeCompare(b.date)
-      if (sort === 'amount-desc') return b.amount - a.amount
-      if (sort === 'amount-asc') return a.amount - b.amount
-      return b.date.localeCompare(a.date)
+      if (sort === 'date-asc') return a.created_at.localeCompare(b.created_at)
+      if (sort === 'amount-desc') return b.total - a.total
+      if (sort === 'amount-asc') return a.total - b.total
+      return b.created_at.localeCompare(a.created_at)
     })
   }, [orders, query, sort])
 
