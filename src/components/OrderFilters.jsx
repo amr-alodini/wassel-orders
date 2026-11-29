@@ -19,7 +19,7 @@ export default function OrderFilters({ query, onQueryChange, sort, onSortChange,
           <option value="amount-asc">المبلغ: الأقل أولاً</option>
         </select>
       </label>
-      <span className="results-count">{count} طلب</span>
+      {count !== null && <span className="results-count">{count} طلب</span>}
     </section>
   )
 }

@@ -1,6 +1,15 @@
 import { AlertCircle, RotateCw, Search } from 'lucide-react'
 
 export default function OrderFeedback({ kind, onRetry, onClearSearch, query = '' }) {
+  if (kind === 'searching') {
+    return (
+      <div className="searching-message" role="status" aria-atomic="true">
+        <span className="spinner" aria-hidden="true" />
+        <span>جاري البحث عن الطلبات...</span>
+      </div>
+    )
+  }
+
   const isLoading = kind === 'loading'
   const isError = kind === 'error'
   const title = isLoading
@@ -8,14 +17,14 @@ export default function OrderFeedback({ kind, onRetry, onClearSearch, query = ''
     : isError
       ? 'تعذّر تحميل الطلبات'
       : query
-        ? 'لم نعثر على نتائج'
+        ? 'لا توجد نتائج مطابقة لبحثك'
         : 'لا توجد طلبات حتى الآن'
   const description = isLoading
     ? 'نجهّز قائمة الطلبات الآن، وستظهر هنا بعد لحظات.'
     : isError
       ? 'لم نتمكن من جلب القائمة. تحقق من اتصالك ثم حاول مرة أخرى.'
       : query
-        ? `لا توجد طلبات تطابق «${query}». جرّب اسمًا آخر أو امسح البحث.`
+        ? `لا توجد طلبات باسم «${query}». جرّب اسمًا آخر أو امسح البحث.`
         : 'ستظهر الطلبات هنا عند توفرها.'
 
   return (
