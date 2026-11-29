@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useTransition } from 'react'
 import { Box, Truck } from 'lucide-react'
 import OrderFeedback from './components/OrderFeedback.jsx'
 import OrderFilters from './components/OrderFilters.jsx'
@@ -9,6 +9,8 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [query, setQuery] = useState('')
+  const [searchInput, setSearchInput] = useState('')
+  const [isSearching, startSearchTransition] = useTransition()
   const [sort, setSort] = useState('date-desc')
 
   async function loadOrders() {
@@ -28,6 +30,11 @@ export default function App() {
   }
 
   useEffect(() => { loadOrders() }, [])
+
+  function handleSearchChange(value) {
+    setSearchInput(value)
+    startSearchTransition(() => setQuery(value))
+  }
 
   const visibleOrders = useMemo(() => {
     const filtered = orders.filter((order) => order.customer.toLocaleLowerCase('ar').includes(query.trim().toLocaleLowerCase('ar')))
@@ -55,10 +62,10 @@ export default function App() {
           <div><p className="eyebrow">إدارة العمليات</p><h1>متابعة الطلبات</h1><p className="page-description">كل طلباتك في مكان واحد، مرتبة وواضحة.</p></div>
         </div>
 
-        <section className="orders-panel" aria-labelledby="orders-title">
+        <section className="orders-panel" aria-labelledby="orders-title" aria-busy={isSearching}>
           <div className="panel-heading"><div><h2 id="orders-title">الطلبات</h2><p>تابع حالة الطلبات وتفاصيلها</p></div><span className="live-indicator"><span /> قائمة الطلبات</span></div>
-          <OrderFilters query={query} onQueryChange={setQuery} sort={sort} onSortChange={setSort} count={visibleOrders.length} />
-          {loading ? <OrderFeedback kind="loading" /> : error ? <OrderFeedback kind="error" onRetry={loadOrders} /> : visibleOrders.length === 0 ? <OrderFeedback kind="empty" query={query.trim()} onClearSearch={() => setQuery('')} /> : <OrderTable orders={visibleOrders} />}
+          <OrderFilters query={searchInput} onQueryChange={handleSearchChange} sort={sort} onSortChange={setSort} count={isSearching ? null : visibleOrders.length} />
+          {loading ? <OrderFeedback kind="loading" /> : error ? <OrderFeedback kind="error" onRetry={loadOrders} /> : isSearching ? <OrderFeedback kind="searching" /> : visibleOrders.length === 0 ? <OrderFeedback kind="empty" query={query.trim()} onClearSearch={() => handleSearchChange('')} /> : <OrderTable orders={visibleOrders} />}
         </section>
         <footer className="page-footer">وصّل <span>·</span> نقرّب طلباتك إليك</footer>
       </section>
